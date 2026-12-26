@@ -238,6 +238,18 @@ class TestNumpyArrayManipulation(TestNumpyMethods):
             np.linalg.matrix_transpose(self.q), [[1, 3], [2, 4]] * self.ureg.m
         )
 
+    @pytest.mark.parametrize("shape", [(3, 4), (2, 3, 4)])
+    def test_mT(self, shape):
+        q = self.Q_(np.arange(np.prod(shape)).reshape(shape), "meter")
+        result = q.mT
+        assert isinstance(result, self.Q_)
+        assert result.units == q.units
+        np.testing.assert_array_equal(result.magnitude, q.magnitude.swapaxes(-2, -1))
+
+    def test_mT_vector(self):
+        with pytest.raises(ValueError):
+            self.q.ravel().mT
+
     def test_flip_numpy_func(self):
         helpers.assert_quantity_equal(
             np.flip(self.q, axis=0), [[3, 4], [1, 2]] * self.ureg.m
